@@ -6,7 +6,15 @@
 <title>Walk through the office</title>
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="style.css">
-<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>
+<link rel="modulepreload" href="vendor/three/three.js">
+<link rel="modulepreload" href="walk.js">
+<script>
+// ask for everything at once: on a slow connection the model would otherwise wait for the program
+const design = (new URLSearchParams(location.search).get('design') || '').match(/^[a-f]$/)?.[0] ?? 'd', small = matchMedia('(pointer: coarse)').matches;
+for (const [file, as] of [[`designs/${design}/model.glb`, 'fetch'], [`designs/${design}/meta.json`, 'fetch'], ['vendor/three/draco/draco_wasm_wrapper.js', 'fetch'], ['vendor/three/draco/draco_decoder.wasm', 'fetch'],
+  [`designs/${design}/light${small ? '-small' : ''}.webp`, 'image'], [`designs/${design}/room.webp`, 'image'], [`designs/${design}/walk.png`, 'image'], ['textures/wood.webp', 'image'], ['textures/planks.webp', 'image'], ['textures/cloth.webp', 'image']])
+  document.head.append(Object.assign(document.createElement('link'), {rel: 'preload', as, href: file, crossOrigin: 'anonymous'}));
+</script>
 </head>
 <body>
 <canvas id="view" tabindex="0" aria-label="View inside the office. Walk with W, A, S, D or the arrow keys, drag to look around."></canvas>
@@ -17,7 +25,8 @@
 </div>
 <p id="hint"></p>
 <div id="stick" aria-hidden="true"><i></i></div>
-<div id="load" role="status"><img alt=""><p></p><progress max="1" value="0"></progress></div>
+<div id="load" role="status"><img alt=""><p>Opening</p><progress max="1" value="0"></progress></div>
+<script>document.querySelector('#load').classList.add(design); document.querySelector('#load img').src = `designs/${design}/card.webp`;</script>
 <noscript><p>Walking through the office needs JavaScript.</p></noscript>
 <script type="module" src="walk.js"></script>
 </body>

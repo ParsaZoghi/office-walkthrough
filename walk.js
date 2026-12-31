@@ -1,12 +1,9 @@
-// First-person walk through one design: walk.html?design=d. The light is calculated beforehand (scripts/web_export.py), so nothing here casts shadows.
+// First-person walk through one design: walk.html?design=d (`design` is read there). The light is calculated beforehand (scripts/web_export.py), so nothing here casts shadows.
 // Plan metres are used throughout: x to the right, y down the plan; three.js sees them as x, z.
-import * as T from 'three';
-import {GLTFLoader} from './vendor/three/loaders/GLTFLoader.js';
-import {DRACOLoader} from './vendor/three/loaders/DRACOLoader.js';
-import {Reflector} from './vendor/three/objects/Reflector.js';
+import * as T from './vendor/three/three.js';
 
 const NAMES = {a: 'The Hallway', b: 'The Quiet Room', c: 'The Wide Desks', d: 'The Foyer', e: 'The Open Studio', f: 'The Round Room'};
-const $ = s => document.querySelector(s), asked = new URLSearchParams(location.search).get('design'), K = Object.hasOwn(NAMES, asked) ? asked : 'd', DIR = `designs/${K}/`;
+const $ = s => document.querySelector(s), K = design, DIR = `designs/${K}/`;
 const EYE = 1.62, BODY = .17, PACE = 1.6, touch = matchMedia('(pointer: coarse)').matches, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const view = $('#view'), load = $('#load'), hint = $('#hint'), map = $('#map');
 
@@ -14,7 +11,7 @@ document.title = `${K.toUpperCase()}. ${NAMES[K]}`;
 document.documentElement.classList.toggle('touch', touch);
 $('.name').textContent = document.title;
 $('#others').innerHTML = Object.keys(NAMES).map(k => `<a href="walk.html?design=${k}" aria-label="Design ${k.toUpperCase()}, ${NAMES[k]}"${k === K ? ' aria-current="page"' : ''}>${k.toUpperCase()}</a>`).join('');
-load.classList.add(K); load.querySelector('img').src = DIR + 'card.webp'; load.querySelector('p').textContent = `Opening ${NAMES[K]}`;
+load.querySelector('p').textContent = `Opening ${NAMES[K]}`;
 hint.innerHTML = touch ? 'Walk with the circle, drag anywhere else to look around' : 'Click, then look with the mouse and walk with W A S D or the arrow keys. Shift is faster, Esc frees the mouse.';
 
 // the calculated light already holds the daylight and lamps; the room picture may only add reflections
@@ -36,10 +33,10 @@ async function start() {
   const manager = new T.LoadingManager(), tex = new T.TextureLoader(manager), share = {}, tell = () => load.querySelector('progress').value = Object.values(share).reduce((a, b) => a + b, 0);
   const picture = (f, part) => tex.loadAsync(f).then(t => { share[f] = part; tell(); return t; });
   const small = touch || gl.capabilities.maxTextureSize < 4096;
-  const draco = new DRACOLoader(manager).setDecoderPath('vendor/three/draco/');
+  const draco = new T.DRACOLoader(manager).setDecoderPath('vendor/three/draco/');
   const [meta, model, light, room, wood, planks, cloth, walk] = await Promise.all([
     json(DIR + 'meta.json'),
-    new GLTFLoader(manager).setDRACOLoader(draco).loadAsync(DIR + 'model.glb', e => { if (e.total) { share.model = .5 * e.loaded / e.total; tell(); } }),
+    new T.GLTFLoader(manager).setDRACOLoader(draco).loadAsync(DIR + 'model.glb', e => { if (e.total) { share.model = .5 * e.loaded / e.total; tell(); } }),
     picture(DIR + (small ? 'light-small.webp' : 'light.webp'), .25), picture(DIR + 'room.webp', .05),
     picture('textures/wood.webp', .05), picture('textures/planks.webp', .05), picture('textures/cloth.webp', .05), picture(DIR + 'walk.png', .05)]);
   draco.dispose();
@@ -61,7 +58,7 @@ async function start() {
   });
   scene.add(model.scene);
   for (const {lo, hi, n} of meta.mirrors) {       // real mirrors, a hair in front of the modelled ones. lo, hi, n are Blender metres: y points up the plan
-    const flat = Math.abs(n[0]) > .5, mirror = new Reflector(new T.PlaneGeometry(flat ? hi[1] - lo[1] : hi[0] - lo[0], hi[2] - lo[2]), {textureWidth: small ? 512 : 1024, textureHeight: small ? 512 : 1024, clipBias: .002, multisample: 4});
+    const flat = Math.abs(n[0]) > .5, mirror = new T.Reflector(new T.PlaneGeometry(flat ? hi[1] - lo[1] : hi[0] - lo[0], hi[2] - lo[2]), {textureWidth: small ? 512 : 1024, textureHeight: small ? 512 : 1024, clipBias: .002, multisample: 4});
     mirror.position.set((lo[0] + hi[0]) / 2 + n[0] * .003, (lo[2] + hi[2]) / 2, -(lo[1] + hi[1]) / 2 - n[1] * .003); mirror.rotation.y = Math.atan2(n[0], -n[1]); scene.add(mirror);
   }
   const door = model.scene.getObjectByName('door');
