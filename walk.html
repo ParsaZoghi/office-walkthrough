@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" class="walk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Walk through the office</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="View inside the office. Walk with W, A, S, D or the arrow keys, drag to look around."></canvas>
+<div class="bar">
+<nav class="tag" aria-label="Designs"><a href="index.html" aria-label="Back to all designs">&#8592;</a><span class="name"></span><span id="others" style="display:contents"></span></nav>
+<div class="side"><div class="tag"><button id="mapkey" aria-expanded="true" aria-controls="map">Plan</button></div>
+<button id="map" tabindex="-1" aria-label="Floor plan. Click a spot to go there."><img alt="" width="1680" height="1010"><svg id="me" viewBox="0 0 22 22" aria-hidden="true"><path d="M20 11 4 18l3-7-3-7z"/></svg></button></div>
+</div>
+<p id="hint"></p>
+<div id="stick" aria-hidden="true"><i></i></div>
+<div id="load" role="status"><img alt=""><p></p><progress max="1" value="0"></progress></div>
+<noscript><p>Walking through the office needs JavaScript.</p></noscript>
+<script type="module" src="walk.js"></script>
+</body>
+</html>
